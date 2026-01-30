@@ -1,0 +1,122 @@
+<style>
+  body { font-family: 'Segoe UI', sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+  .card-container { width: 300px; height: 200px; perspective: 1000px; margin: 30px auto; }
+  .card { width: 100%; height: 100%; position: relative; transition: 0.6s; transform-style: preserve-3d; cursor: pointer; }
+  .flipped { transform: rotateY(180deg); }
+  .front, .back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; font-size: 28px; border-radius: 20px; background: white; box-shadow: 0 8px 15px rgba(0,0,0,0.1); border: 2px solid #ddd; }
+  .back { transform: rotateY(180deg); background: #fdfdfd; color: #007bff; }
+  
+  .menu button { padding: 10px 15px; border: none; border-radius: 5px; margin: 5px; cursor: pointer; font-weight: bold; }
+  .active { background: #007bff; color: white; }
+  
+  .controls { margin-top: 20px; border-top: 1px solid #ccc; padding-top: 20px; }
+  input { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 5px; width: 120px; }
+</style>
+
+<div class="menu">
+  <button id="b-en" onclick="setL('en')">EN</button>
+  <button id="b-kr" onclick="setL('kr')">KR</button>
+  <button id="b-de" class="active" onclick="setL('de')">DE</button>
+</div>
+
+<div class="card-container" onclick="this.querySelector('.card').classList.toggle('flipped')">
+  <div class="card"><div class="front" id="f">Und</div><div class="back" id="b">и</div></div>
+</div>
+
+<button onclick="next()">Дальше →</button>
+
+<div class="controls">
+  <h4>Добавить слово:</h4>
+  <input id="newF" placeholder="Слово">
+  <input id="newB" placeholder="Перевод">
+  <button onclick="add()">OK</button>
+</div>
+
+<script>
+  let data = JSON.parse(localStorage.getItem('myWords')) || {
+    en: [{f: "Cat", b: "Кошка"}],
+    kr: [{f: "Hana", b: "Один"}],
+    de: [{f: "Und", b: "и"}]
+  };
+  let cur = 'de', idx = 0;
+
+  function setL(l) { cur = l; idx = 0; 
+    document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+    document.getElementById('b-'+l).classList.add('active');
+    upd(); 
+  }
+  
+  function next() { idx = (idx + 1) % data[cur].length; upd(); }
+  
+  function upd() {
+    document.querySelector('.card').classList.remove('flipped');
+    setTimeout(() => {
+      document.getElementById('f').innerText = data[cur][idx].f;
+      document.getElementById('b').innerText = data[cur][idx].b;
+    }, 200);
+  }
+
+  function add() {
+    let f = document.getElementById('newF').value;
+    let b = document.getElementById('newB').value;
+    if(f && b) {
+      data[cur].push({f, b});
+      localStorage.setItem('myWords', JSON.stringify(data));
+      alert('Добавлено!');
+      document.getElementById('newF').value = '';
+      document.getElementById('newB').value = '';
+    }
+  }
+</script>
+<div class="menu">
+  <button onclick="setLang('en')">English</button>
+  <button onclick="setLang('kr')">Korean</button>
+  <button onclick="setLang('de')">German</button>
+</div>
+
+<div class="card-container" onclick="this.classList.toggle('flipped')">
+  <div class="card">
+    <div class="front" id="word-front">Und</div>
+    <div class="back" id="word-back">и</div>
+  </div>
+</div>
+
+<button class="next-btn" onclick="nextCard()">Следующее слово</button>
+card-container={
+  width: 300px;
+  height: 200px;
+  perspective: 1000px; /* Глубина 3D */
+  margin: 50px auto;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+/* Когда на контейнер нажали, карточка крутится */
+.card-container.flipped .card {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden; /* Скрывает заднюю сторону при повороте */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.back {
+  background: #f0f0f0;
+  transform: rotateY(180deg);
+}
